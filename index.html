@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎄 Merry Christmas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(ellipse at center, #0a1628 0%, #000510 100%);
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== 雪花 ===== */
+    #snow-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* ===== 场景容器 ===== */
+    .scene {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+    }
+
+    /* ===== 星星 ===== */
+    .star {
+      font-size: 48px;
+      animation: starGlow 1.5s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 12px #ffe066) drop-shadow(0 0 24px #ffaa00);
+      line-height: 1;
+      margin-bottom: -8px;
+      z-index: 2;
+    }
+
+    @keyframes starGlow {
+      from { transform: scale(1) rotate(-5deg); filter: drop-shadow(0 0 10px #ffe066) drop-shadow(0 0 20px #ffaa00); }
+      to   { transform: scale(1.15) rotate(5deg); filter: drop-shadow(0 0 20px #fff) drop-shadow(0 0 40px #ffe066); }
+    }
+
+    /* ===== 圣诞树 ===== */
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .tree-layer {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+    }
+
+    /* 用 CSS clip-path 做三角形层 */
+    .layer-shape {
+      background: linear-gradient(135deg, #1a5c1a 0%, #2d8b2d 40%, #1a5c1a 100%);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      position: relative;
+      box-shadow: inset 0 -4px 8px rgba(0,0,0,0.4);
+    }
+
+    .layer-shape::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      background: radial-gradient(ellipse at 50% 60%, rgba(100,200,80,0.25) 0%, transparent 70%);
+    }
+
+    .l1 { width: 90px;  height: 70px;  margin-bottom: -18px; }
+    .l2 { width: 140px; height: 85px;  margin-bottom: -20px; }
+    .l3 { width: 190px; height: 95px;  margin-bottom: -22px; }
+    .l4 { width: 240px; height: 105px; margin-bottom: -24px; }
+    .l5 { width: 290px; height: 115px; }
+
+    /* 树干 */
+    .trunk {
+      width: 36px;
+      height: 44px;
+      background: linear-gradient(to right, #5c3317, #8b5e3c, #5c3317);
+      border-radius: 3px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    /* ===== 彩灯 ===== */
+    .lights-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 10px;
+      height: 13px;
+      border-radius: 50% 50% 45% 45%;
+      animation: blink var(--d, 1.5s) var(--delay, 0s) ease-in-out infinite alternate;
+    }
+
+    .bulb::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      background: #888;
+      border-radius: 1px;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; box-shadow: 0 0 6px 3px var(--color); }
+      to   { opacity: 0.3; box-shadow: none; }
+    }
+
+    /* 彩灯颜色 */
+    .b-red    { background: #ff3333; --color: rgba(255,50,50,0.8); }
+    .b-yellow { background: #ffe033; --color: rgba(255,220,0,0.8); }
+    .b-blue   { background: #33aaff; --color: rgba(50,150,255,0.8); }
+    .b-green  { background: #33ff88; --color: rgba(50,255,100,0.8); }
+    .b-pink   { background: #ff66cc; --color: rgba(255,80,200,0.8); }
+    .b-orange { background: #ff8833; --color: rgba(255,130,50,0.8); }
+
+    /* ===== 装饰球 ===== */
+    .ornament {
+      position: absolute;
+      border-radius: 50%;
+      animation: swing 3s ease-in-out infinite alternate;
+    }
+
+    .ornament::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      left: 20%;
+      width: 25%;
+      height: 25%;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+    }
+
+    @keyframes swing {
+      from { transform: rotate(-4deg); }
+      to   { transform: rotate(4deg); }
+    }
+
+    /* ===== 礼物盒 ===== */
+    .gifts {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .gift {
+      position: relative;
+      animation: giftBob 2.5s ease-in-out infinite alternate;
+    }
+
+    .gift-box {
+      border-radius: 4px;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: visible;
+    }
+
+    .gift-ribbon-h {
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      height: 8%;
+      background: rgba(255,255,255,0.7);
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 8%;
+      height: 100%;
+      background: rgba(255,255,255,0.7);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+    }
+
+    @keyframes giftBob {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-6px); }
+    }
+
+    /* ===== 文字 ===== */
+    .message {
+      margin-top: 28px;
+      text-align: center;
+      z-index: 6;
+    }
+
+    .message h1 {
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      color: #fff;
+      text-shadow: 0 0 20px #ffe066, 0 0 40px #ff8800;
+      letter-spacing: 4px;
+      animation: textPulse 2s ease-in-out infinite alternate;
+    }
+
+    .message p {
+      font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+      color: rgba(220,230,255,0.85);
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    @keyframes textPulse {
+      from { text-shadow: 0 0 10px #ffe066, 0 0 20px #ff8800; }
+      to   { text-shadow: 0 0 25px #fff, 0 0 50px #ffe066, 0 0 80px #ff4400; }
+    }
+
+    /* 地面积雪 */
+    .snow-ground {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: radial-gradient(ellipse at 50% 100%, #e8f4ff 0%, #c8e0f8 60%, transparent 100%);
+      opacity: 0.5;
+      z-index: 3;
+    }
+
+    /* 背景星星 */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+    .bg-star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--tw, 2s) var(--twd, 0s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; }
+      to   { opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 背景星星 -->
+<div class="bg-stars" id="bgStars"></div>
+
+<!-- 雪花画布 -->
+<canvas id="snow-canvas"></canvas>
+
+<!-- 地面积雪 -->
+<div class="snow-ground"></div>
+
+<!-- 主场景 -->
+<div class="scene">
+  <!-- 顶部星星 -->
+  <div class="star">⭐</div>
+
+  <!-- 圣诞树 -->
+  <div class="tree" id="tree">
+    <div class="tree-layer"><div class="layer-shape l1"><div class="lights-container" id="l1-lights"></div></div></div>
+    <div class="tree-layer"><div class="layer-shape l2"><div class="lights-container" id="l2-lights"></div></div></div>
+    <div class="tree-layer"><div class="layer-shape l3"><div class="lights-container" id="l3-lights"></div></div></div>
+    <div class="tree-layer"><div class="layer-shape l4"><div class="lights-container" id="l4-lights"></div></div></div>
+    <div class="tree-layer"><div class="layer-shape l5"><div class="lights-container" id="l5-lights"></div></div></div>
+    <div class="trunk"></div>
+  </div>
+
+  <!-- 礼物 -->
+  <div class="gifts">
+    <div class="gift">
+      <div class="gift-box" style="width:52px;height:44px;background:linear-gradient(135deg,#cc2200,#ff4422);">
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-bow">🎀</div>
+    </div>
+    <div class="gift" style="animation-delay:.4s">
+      <div class="gift-box" style="width:66px;height:56px;background:linear-gradient(135deg,#1144aa,#2266dd);">
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-bow">🎀</div>
+    </div>
+    <div class="gift" style="animation-delay:.8s">
+      <div class="gift-box" style="width:44px;height:38px;background:linear-gradient(135deg,#116611,#22aa22);">
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-bow">🎀</div>
+    </div>
+    <div class="gift" style="animation-delay:1.2s">
+      <div class="gift-box" style="width:58px;height:50px;background:linear-gradient(135deg,#994400,#dd7700);">
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-bow">🎀</div>
+    </div>
+  </div>
+
+  <!-- 文字 -->
+  <div class="message">
+    <h1>✨ Merry Christmas ✨</h1>
+    <p>愿这个冬天充满温暖与喜悦</p>
+  </div>
+</div>
+
+<script>
+// ===== 背景星星 =====
+(function() {
+  const container = document.getElementById('bgStars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'bg-star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*80}%;
+      width:${size}px; height:${size}px;
+      --tw:${(Math.random()*2+1).toFixed(1)}s;
+      --twd:${(Math.random()*3).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ===== 彩灯生成 =====
+(function() {
+  const colors = ['b-red','b-yellow','b-blue','b-green','b-pink','b-orange'];
+  const layers = [
+    { id:'l1-lights', count:5,  w:90,  h:70 },
+    { id:'l2-lights', count:8,  w:140, h:85 },
+    { id:'l3-lights', count:11, w:190, h:95 },
+    { id:'l4-lights', count:14, w:240, h:105},
+    { id:'l5-lights', count:17, w:290, h:115},
+  ];
+  layers.forEach(({ id, count, w, h }) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    for (let i = 0; i < count; i++) {
+      const bulb = document.createElement('div');
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      // 在三角形内随机分布
+      const fraction = (i + 1) / (count + 1);
+      const rowY = 25 + Math.random() * 60; // % height
+      const halfW = (rowY / 100) * 50; // half-width of triangle at this height
+      const xCenter = 50;
+      const xOffset = (Math.random() * 2 - 1) * halfW * 0.85;
+      bulb.className = `bulb ${color}`;
+      bulb.style.cssText = `
+        left: calc(${xCenter + xOffset}% - 5px);
+        top: ${rowY}%;
+        --d: ${(Math.random()*1.5+0.8).toFixed(2)}s;
+        --delay: ${(Math.random()*2).toFixed(2)}s;
+      `;
+      container.appendChild(bulb);
+    }
+  });
+})();
+
+// ===== 雪花系统 =====
+(function() {
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let W, H;
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const FLAKES = 180;
+  const flakes = [];
+
+  function rand(a, b) { return Math.random() * (b - a) + a; }
+
+  for (let i = 0; i < FLAKES; i++) {
+    flakes.push({
+      x: rand(0, window.innerWidth),
+      y: rand(-window.innerHeight, 0),
+      r: rand(1.5, 5),
+      speed: rand(0.6, 2.4),
+      drift: rand(-0.4, 0.4),
+      opacity: rand(0.5, 1),
+      wobble: rand(0, Math.PI * 2),
+      wobbleSpeed: rand(0.01, 0.04),
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    flakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220, 240, 255, ${f.opacity})`;
+      ctx.shadowColor = 'rgba(200, 230, 255, 0.8)';
+      ctx.shadowBlur = f.r * 2;
+      ctx.fill();
+
+      // update
+      f.wobble += f.wobbleSpeed;
+      f.x += f.drift + Math.sin(f.wobble) * 0.5;
+      f.y += f.speed;
+
+      if (f.y > H + 10) {
+        f.y = rand(-30, -10);
+        f.x = rand(0, W);
+      }
+      if (f.x > W + 10) f.x = -10;
+      if (f.x < -10)    f.x = W + 10;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
