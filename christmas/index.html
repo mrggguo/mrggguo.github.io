@@ -1,66 +1,9 @@
 <!doctype html>
-<!--
-  ================================================================
-  Snowletter · 寄一场雪
-  作者主页 Author : https://github.com/739sw
-  （下面的 <link rel="me"> 与页脚的隐藏 a 标签是同一份身份声明，
-    仅用于 rel=me 身份校验，界面上不可见、不可点击、不参与布局）
-  ----------------------------------------------------------------
-  制作人 Producer : 739zh
-  版本   Version  : 3.29
-  更新   Updated  : 2026-11-30
-  ----------------------------------------------------------------
-  3.29 变更：
-    · 站点可独立部署（不依赖 GitHub 托管），二维码/分享链接随域名自动切换
-    · 源码中隐藏指向作者 GitHub 主页的 rel=me 链接，界面不显示
-  3.27 变更：
-    · 问候语改为 Canvas 绘制（HTML 只留作排版标尺并隐藏）——导出的图与屏幕完全一致
-    · 修复导出的 PNG 缺少「Merry Christmas」「圣诞快乐 · 2026」的问题
-    · 修复「To my friends」右侧被裁切的问题（改为右对齐绘制并做边界钳制）
-    · 签名回到左下角，横竖屏分别定位
-  3.26 变更：
-    · 修正落款位置：改为问候语正下方、右对齐（信件式落款），不再孤立在左下角
-    · 问候语整体上移 5%，为落款留出一行
-  3.25 变更：
-    · 落款签名改为只在导出的 PNG 里合成，屏幕上不再显示
-  3.24 变更：
-    · 左上角新增极简分享图标：点击复制分享链接，并弹出带二维码的小窗
-    · 二维码为纯前端实时生成（内置极简 QR 编码器，字节模式/纠错 L/版本 1-9），不依赖任何网络服务
-  3.23 变更：
-    · 点击「保存图片」时，左下角浮现手写签名，并写入导出的 PNG
-  3.22 变更：
-    · 修复「保存图片」无效：锚点未插入文档导致 click 空转，改为 Blob + 插入文档
-    · 保存流程全程 try/catch + 轻提示，任何失败都不再触发页面跳转
-    · 竖屏提高出图精度：DPR 上限 1.7→2.2，线稿板底图 2.0→2.8，开高质量降采样
-  3.21 变更（竖屏专项）：
-    · 以 20:9 为竖屏基准重新排布：树按宽度收窄、整体上移，下方留出题辞区
-    · 流星雨在竖屏仅落在背景上 1/2 区域，默认密度 65%（横屏仍为 75%）
-    · 右下角题辞缩小字号并右对齐下移，贴在树的右下方
-    · 播放器 / 控制条 / 代码面板在竖屏统一缩一档
-  3.2 变更：
-    · 树成型且树顶金星亮起后（9.5s），右下角以仙女棒火花写出「To my friends」
-    · 字体沿用 ScriptFace（Great Vibes），颜色取自树顶星芒的暖金
-  3.11 变更：
-    · 新增流星雨密度开关：右上角「星」单字键，循环 25% → 75% → 100% → 150%
-    · 3.1 时的密度记为 100% 基准；本版默认初始密度 75%
-  3.1 变更：
-    · 补充制作人信息与版本号
-  3.0 变更：
-    · 树成型后（4.7s 起）在上方三分之二区域叠三层流星雨
-  ----------------------------------------------------------------
-  技术：Canvas 2D，单文件零外部依赖；字体均 base64 内嵌。
-  结构：夜空 → 流星 → 代码面板 → 光带后段 → 树线稿 → 挂饰 →
-        星月环 → 光带前段 → 金星 → 礼物 → 雪
-  ================================================================
--->
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061228">
-<meta name="author" content="739zh">
-<meta name="version" content="3.29">
 <meta name="share-url" content="">
-<link rel="me" href="https://github.com/739sw" title="739sw on GitHub">
-<meta name="description" content="Snowletter · 寄一场雪 — 制作人 739zh，版本 3.29">
+<meta name="description" content="圣诞祝福">
 <title>送给最爱的宇宇宝贝</title>
 <style>
   @font-face{
@@ -152,13 +95,6 @@
     transition:color .2s,border-color .2s,transform .2s;
   }
   .sharecard .sclose:hover{color:#fff3d8;border-color:rgba(224,205,168,.7);transform:scale(1.08);}
-
-  /* ---------- 源码内隐藏的作者主页链接：不参与布局、不可见、不可聚焦 ---------- */
-  .gh-me{
-    position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
-    overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);
-    white-space:nowrap;opacity:0;pointer-events:none;
-  }
 
   /* ---------- 保存结果轻提示 ---------- */
   .toast{
@@ -258,6 +194,81 @@
     .card-body{font-size:15px;}
     .card-body .highlight{font-size:18px;}
   }
+
+  /* ================= 问答彩蛋 ================= */
+  .qz-wrap{position:fixed;inset:0;z-index:2100;display:none;align-items:center;justify-content:center;
+    background:rgba(3,8,22,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .qz-wrap.show{display:flex;animation:fadeIn .35s ease;}
+  .qz-card{position:relative;width:min(380px,88vw);box-sizing:border-box;padding:34px 28px 26px;border-radius:22px;
+    text-align:center;color:#f3ecff;font:15px/1.7 "Songti SC","STSong","SimSun",Georgia,serif;
+    background:linear-gradient(150deg,#2b1b40 0%,#1b2742 55%,#1f3a52 100%);
+    border:1px solid rgba(255,205,225,.28);
+    box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 70px rgba(255,150,190,.18);
+    animation:cardPop .55s cubic-bezier(.68,-.55,.265,1.55);}
+  .qz-card::before{content:'';position:absolute;inset:9px;border:1px solid rgba(255,255,255,.07);
+    border-radius:16px;pointer-events:none;}
+  .qz-card.qz-shake{animation:qzShake .45s;}
+  @keyframes qzShake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}
+    60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  .qz-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border:0;border-radius:50%;
+    background:rgba(255,255,255,.1);color:#fff;font-size:17px;line-height:1;cursor:pointer;z-index:1;}
+  .qz-close:hover{background:rgba(255,255,255,.2);}
+  .qz-dots{display:flex;justify-content:center;gap:6px;min-height:6px;margin-bottom:14px;}
+  .qz-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .3s,transform .3s;}
+  .qz-dots i.on{background:#ffb3c8;transform:scale(1.25);}
+  .qz-step{animation:qzIn .45s ease both;}
+  @keyframes qzIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .qz-kicker{font:11px/1 Georgia,serif;letter-spacing:.3em;color:#ffc6d6;opacity:.8;margin-bottom:12px;}
+  .qz-q{font-size:19px;line-height:1.6;color:#fff;margin:0 0 20px;min-height:3.2em;
+    display:flex;align-items:center;justify-content:center;}
+  .qz-input{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:12px;
+    border:1px solid rgba(255,200,220,.35);background:rgba(255,255,255,.07);color:#fff;
+    font:16px "Songti SC","STSong","SimSun",serif;text-align:center;outline:none;transition:border-color .2s,box-shadow .2s;}
+  .qz-input::placeholder{color:rgba(255,220,232,.45);}
+  .qz-input:focus{border-color:#ffb3c8;box-shadow:0 0 0 3px rgba(255,160,190,.18);}
+  .qz-row{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:18px;min-height:46px;}
+  .qz-btn{-webkit-appearance:none;appearance:none;border:0;cursor:pointer;padding:10px 26px;border-radius:24px;
+    font:15px "Songti SC","STSong","SimSun",serif;color:#3a1426;white-space:nowrap;
+    background:linear-gradient(135deg,#ffe3ea,#ffb3c8);box-shadow:0 6px 18px rgba(255,140,180,.35);
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s;}
+  .qz-btn.ghost{color:#d9e4f2;background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.2);}
+  .qz-btn:disabled{cursor:default;}
+  .qz-say{min-height:1.7em;margin-top:14px;font-size:13px;color:#ffd0dd;}
+  .qz-pop{position:fixed;left:50%;top:50%;z-index:2;max-width:80vw;
+    transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+    padding:16px 24px;border-radius:18px;background:#fff4f7;color:#7a2244;
+    font:17px/1.5 "Songti SC","STSong","SimSun",serif;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 6px rgba(255,180,200,.25);
+    transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);}
+  .qz-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  /* 四季环：春 → 夏 → 秋 → 冬依次出现，光环一笔画成，中间亮起爱心 */
+  .qz-seasons{position:relative;width:160px;height:160px;margin:0 auto 6px;}
+  .qz-seasons::before{content:'';position:absolute;inset:-18px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,190,210,.30),rgba(255,180,200,0) 66%);
+    animation:qzGlow 2.4s ease-in-out infinite;}
+  .qz-seasons svg{position:relative;width:100%;height:100%;overflow:visible;}
+  .qz-orbit{stroke-dasharray:327;stroke-dashoffset:327;animation:qzDraw 1.6s ease-in-out .2s forwards;}
+  .qz-season{transform-box:fill-box;transform-origin:center;opacity:0;
+    animation:qzPopIn .55s cubic-bezier(.34,1.56,.64,1) forwards;}
+  .qz-heart{transform-box:fill-box;transform-origin:center;opacity:0;
+    animation:qzPopIn .6s cubic-bezier(.34,1.56,.64,1) 1.9s forwards,qzBeat 1.15s ease-in-out 2.6s infinite;}
+  .qz-spin{transform-box:view-box;transform-origin:80px 80px;opacity:0;
+    animation:qzFade .5s ease 1.9s forwards,qzSpin 6s linear 1.9s infinite;}
+  @keyframes qzDraw{to{stroke-dashoffset:0}}
+  @keyframes qzPopIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+  @keyframes qzBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.13)}24%{transform:scale(1)}
+    36%{transform:scale(1.07)}50%{transform:scale(1)}}
+  @keyframes qzFade{to{opacity:1}}
+  @keyframes qzSpin{to{transform:rotate(360deg)}}
+  @keyframes qzGlow{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+  .qz-final{font-size:21px;color:#fff;line-height:1.75;margin:4px 0 6px;letter-spacing:.06em;
+    text-shadow:0 0 18px rgba(255,190,210,.5);}
+  .qz-sub{font:italic 13px Georgia,serif;letter-spacing:.12em;color:#ffc6d6;opacity:.85;}
+  .qz-unlock{display:inline-block;margin:0 0 14px;padding:7px 16px;border-radius:20px;
+    font-size:15px;letter-spacing:.06em;color:#3a1426;
+    background:linear-gradient(135deg,#fff1c9,#ffc2d4);box-shadow:0 6px 20px rgba(255,170,190,.35);
+    animation:qzPopIn .6s cubic-bezier(.34,1.56,.64,1) both;}
+  .qz-final,.qz-sub{animation:qzIn .6s ease 2.1s both;}
 </style></head>
 <body>
 <main>
@@ -288,8 +299,6 @@
       <button class="scopy" id="scopy" type="button">复制链接</button>
     </div>
   </div>
-  <a class="gh-me" href="https://github.com/739sw" rel="me" tabindex="-1"
-     aria-hidden="true" title="739sw">739sw</a>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="greeting">
     <h1>Merry Christmas</h1>
@@ -320,28 +329,22 @@
       </div>
     </div>
   </div>
+
+  <!-- 问答彩蛋 -->
+  <div class="qz-wrap" id="qzWrap" aria-hidden="true">
+    <div class="qz-card" id="qzCard" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
+      <button class="qz-close" id="qzClose" type="button" aria-label="关闭">×</button>
+      <div class="qz-dots" id="qzDots"></div>
+      <div id="qzBody"></div>
+    </div>
+    <div class="qz-pop" id="qzPop" role="alert"></div>
+  </div>
 </main>
 
 <script>
 'use strict';
-/* ------------------------------------------------------------------
-   Snowletter · 寄一场雪
-   制作人 Producer : 739zh
-   版本   Version  : 3.1
-   说明：本文件所有视觉均由 Canvas 2D 实时绘制，无任何外部依赖。
-   ------------------------------------------------------------------ */
 (function () {
 
-const BUILD = { producer: '739zh', version: '3.29', github: 'https://github.com/739sw' };
-if (document.documentElement) {
-  document.documentElement.setAttribute('data-producer', BUILD.producer);
-  document.documentElement.setAttribute('data-version',  BUILD.version);
-}
-if (window.console && console.log) {
-  console.log('%c Snowletter v' + BUILD.version + ' %c producer: ' + BUILD.producer + ' ',
-    'background:#0b2540;color:#8fd8ff;padding:2px 6px;border-radius:3px 0 0 3px',
-    'background:#e0cda8;color:#0b2540;padding:2px 6px;border-radius:0 3px 3px 0');
-}
 
 /* ============================ 基础工具 ============================ */
 const cv  = document.getElementById('scene');
@@ -1022,6 +1025,7 @@ function drawCode(t) {
 const METAL = {
   gold:   ['#fff9cb', '#efcd83', '#ad8046', '#5f4f41'],
   ice:    ['#ffffff', '#d6e9fb', '#7799bd', '#354966'],
+  rose:   ['#fff3f6', '#f9bfd0', '#c9708e', '#5e2c44'],
   pearl:  ['#fff9ef', '#f3e7d5', '#a7a8ad', '#5a6372'],
   steel:  ['#dedffb', '#7498c2', '#334c75', '#182539'],
   violet: ['#ffefff', '#c6a6cf', '#846b98', '#383a58']
@@ -1478,6 +1482,308 @@ const QS = new URLSearchParams(location.search);
 const FIXED  = QS.has('t') ? Math.max(0, parseFloat(QS.get('t')) || 0) : null;
 const FROZEN = QS.has('freeze');
 
+/* 点击粒子：树坐标系，在 frame() 里随树一起绘制 */
+const clickParticles = [];
+let partLast = 0;
+function spawnParticles(x, y, colors, count) {
+  pushParticles(x, y, colors, count);
+  kick();
+}
+/* 动画循环停着时（减弱动效 / 定格）把它拉起来 */
+function kick() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(frame);
+}
+function pushParticles(x, y, colors, count, power) {
+  const pw = power || 1;
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * TAU, sp = (1.2 + Math.random() * 2.6) * pw;
+    clickParticles.push({
+      x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.8 * pw,
+      life: 1, color: colors[(Math.random() * colors.length) | 0],
+      size: 1 + Math.random() * 1.8
+    });
+  }
+}
+function drawClickParticles(c) {
+  const now = performance.now();
+  const dt = Math.min(.05, (now - partLast) / 1000);
+  partLast = now;
+  if (!clickParticles.length) return;
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (let i = clickParticles.length - 1; i >= 0; i--) {
+    const p = clickParticles[i];
+    p.x += p.vx * dt * 60;
+    p.y += p.vy * dt * 60;
+    p.vy += .12 * dt * 60;
+    p.life -= dt * 1.1;
+    if (p.life <= 0) { clickParticles.splice(i, 1); continue; }
+    c.globalAlpha = p.life;
+    c.fillStyle = p.color;
+    c.beginPath();
+    c.arc(p.x, p.y, p.size * (.4 + p.life * .6), 0, TAU);
+    c.fill();
+  }
+  c.restore();
+}
+
+/* ================= 彩蛋：连点树顶金星 5 下，挂饰拼成爱心 ================= */
+const STAR_AT = { x: 0, y: 88, hit: 32 };
+const HEART = {
+  cx: 0, cy: 318, k: 8.2,          // 爱心中心与放大倍数（树坐标）
+  DIM: .7, FLY: 2.1, HOLD: 7.4, BACK: 1.9,
+  on: false, t0: 0, slots: null, path: null,
+  taps: 0, lastTap: -9, ring: -9, sparkAcc: 0, last: 0
+};
+HEART.END = HEART.DIM + HEART.FLY + HEART.HOLD + HEART.BACK;
+let curT = 0;                       // 当前动画时刻，点击时判断金星是否已亮
+const nowS = () => performance.now() / 1000;
+
+function heartPoint(th) {
+  const s = Math.sin(th);
+  return [16 * s * s * s,
+          -(13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th))];
+}
+
+/* 按弧长在心形上均匀取点，再按角度与挂饰配对，飞行轨迹不交叉 */
+function buildHeartSlots() {
+  const N = 2400, raw = [], acc = [0];
+  for (let i = 0; i <= N; i++) {
+    const p = heartPoint(i / N * TAU);
+    raw.push([HEART.cx + p[0] * HEART.k, HEART.cy + (p[1] - 2.5) * HEART.k]);
+    if (i) acc.push(acc[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  }
+  const n = baubles.length, slots = [];
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const want = i / n * acc[N];
+    while (acc[j + 1] < want) j++;
+    slots.push({ x: raw[j][0], y: raw[j][1], r: 3.3 + (i % 3) * .55, tone: i % 2 ? 'rose' : 'gold',
+                 ph: Math.random() * TAU });
+  }
+  HEART.path = raw.filter((p, i) => i % 24 === 0);
+
+  const ang = (x, y) => Math.atan2(y - HEART.cy, x - HEART.cx);
+  const bs = baubles.map((b, i) => i).sort((a, b) => ang(baubles[a].x, baubles[a].y) - ang(baubles[b].x, baubles[b].y));
+  const ss = slots.slice().sort((a, b) => ang(a.x, a.y) - ang(b.x, b.y));
+  let best = 0, bestCost = Infinity;
+  for (let o = 0; o < n; o++) {
+    let cost = 0;
+    for (let i = 0; i < n; i++) {
+      const b = baubles[bs[i]], s = ss[(i + o) % n];
+      cost += (b.x - s.x) * (b.x - s.x) + (b.y - s.y) * (b.y - s.y);
+    }
+    if (cost < bestCost) { bestCost = cost; best = o; }
+  }
+  let y0 = Infinity, y1 = -Infinity;
+  for (const s of slots) { y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); }
+  const map = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = ss[(i + best) % n];
+    s.d = (s.y - y0) / (y1 - y0);   // 0 = 最上方：自上而下依次飞入、自下而上依次归位
+    map[bs[i]] = s;
+  }
+  return map;
+}
+
+function startHeart() {
+  if (!HEART.slots) HEART.slots = buildHeartSlots();
+  HEART.on = true;
+  HEART.t0 = HEART.last = nowS();
+  HEART.sparkAcc = 0;
+  kick();
+}
+
+function starTap() {
+  const now = nowS();
+  if (HEART.on) { spawnParticles(STAR_AT.x, STAR_AT.y, ['#fff3c4', '#ffd88a', '#ffc2d4'], 10); return; }
+  HEART.taps = now - HEART.lastTap < 1.1 ? HEART.taps + 1 : 1;
+  HEART.lastTap = HEART.ring = now;
+  spawnParticles(STAR_AT.x, STAR_AT.y, ['#fff3c4', '#ffd88a', '#ffffff'], 6 + HEART.taps * 4, .7 + HEART.taps * .1);
+  if (HEART.taps >= 5) {
+    HEART.taps = 0;
+    spawnParticles(STAR_AT.x, STAR_AT.y, ['#ffd88a', '#ffc2d4', '#ffffff'], 40, 1.3);
+    startHeart();
+  }
+}
+
+/* 每点一下金星，荡开一圈金色波纹；连点越多越亮 */
+function drawStarRing(c) {
+  const p = (nowS() - HEART.ring) / .65;
+  if (p < 0 || p >= 1) return;
+  const e = 1 - Math.pow(1 - p, 3), lv = Math.max(1, HEART.taps);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = (1 - p) * (.35 + lv * .13);
+  c.strokeStyle = '#ffe2a0';
+  c.lineWidth = .8 + lv * .35;
+  c.beginPath(); c.arc(STAR_AT.x, STAR_AT.y, 18 + e * (30 + lv * 8), 0, TAU); c.stroke();
+  c.restore();
+}
+
+/* 爱心停留期间点中它（按椭圆放宽判定，手机上好点） */
+function heartHit(mx, my) {
+  if (!HEART.on) return false;
+  const e = nowS() - HEART.t0, tHold = HEART.DIM + HEART.FLY;
+  if (e < tHold - .4 || e > tHold + HEART.HOLD) return false;
+  const u = (mx - HEART.cx) / (HEART.k * 16), v = (my - HEART.cy) / (HEART.k * 15);
+  return u * u + v * v < 1;
+}
+
+/* 返回彩蛋已进行的秒数；未进行时返回 -1 */
+function heartTick() {
+  if (!HEART.on) return -1;
+  let e = nowS() - HEART.t0;
+  /* 问答弹窗开着时，爱心停在停留阶段不散 */
+  const cap = HEART.DIM + HEART.FLY + HEART.HOLD - .3;
+  if (HEART.pinned && e > cap) { HEART.t0 = nowS() - cap; e = cap; }
+  if (e >= HEART.END) { HEART.on = false; return -1; }
+  return e;
+}
+
+/* 心跳：一大一小两下，周期 1.15s */
+function heartBeat(e) {
+  const ph = (e % 1.15) / 1.15;
+  return Math.exp(-Math.pow((ph - .08) / .05, 2)) + .55 * Math.exp(-Math.pow((ph - .27) / .06, 2));
+}
+
+const heartProxy = { x: 0, y: 0, r: 0, tone: 'gold' };
+function drawHeartEgg(c, e) {
+  const H = HEART, n = baubles.length;
+  const tHold = H.DIM + H.FLY, tBack = tHold + H.HOLD;
+  const veil = smooth(e / H.DIM) * (1 - smooth((e - tBack - H.BACK * .35) / (H.BACK * .65)));
+  const show = smooth((e - tHold + .4) / .8) * (1 - smooth((e - tBack) / .6));
+  const beat = heartBeat(nowS()) * show;
+  const pulse = 1 + .035 * beat;
+  const now = nowS(), dt = Math.min(.05, now - H.last);
+  H.last = now;
+
+  /* 夜色压暗：只围着爱心，树顶金星不受影响 */
+  wash(c, H.cx, H.cy + 30, 250,
+    [[0, 'rgba(2,7,20,' + (.62 * veil) + ')'], [.6, 'rgba(2,7,20,' + (.42 * veil) + ')'], [1, 'rgba(2,7,20,0)']], 1.15, .95);
+
+  /* 先算每颗挂饰此刻的位置与亮度 */
+  const st = [];
+  for (let i = 0; i < n; i++) {
+    const b = baubles[i], s = H.slots[i];
+    const fin  = smooth((e - H.DIM - s.d * .85) / 1.15);
+    const fout = smooth((e - tBack - (1 - s.d) * .6) / 1.2);
+    const m = fin * (1 - fout);
+    const tx = H.cx + (s.x - H.cx) * pulse, ty = H.cy + (s.y - H.cy) * pulse;
+    /* 沿弧线飞行：垂直方向鼓起一点 */
+    const dx = tx - b.x, dy = ty - b.y, arc = Math.sin(m * Math.PI) * .18;
+    const lit = smooth((fin - .82) / .18) * (1 - smooth(fout / .35));
+    st.push({
+      x: lerp(b.x, tx, m) - dy * arc, y: lerp(b.y, ty, m) + dx * arc,
+      r: lerp(b.r, s.r, m), lit: lit, m: m, s: s, b: b,
+      a: 1 - .62 * veil * (1 - lit)
+    });
+  }
+
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  /* 心形轮廓的柔光 */
+  if (show > 0) {
+    const pts = H.path.map(p => [H.cx + (p[0] - H.cx) * pulse, H.cy + (p[1] - H.cy) * pulse]);
+    pts.push(pts[0]);
+    c.globalAlpha = show;
+    strokePath(c, pts, 'rgba(255,150,185,' + (.10 + .08 * beat) + ')', 14);
+    strokePath(c, pts, 'rgba(255,196,214,.22)', 4);
+    strokePath(c, pts, 'rgba(255,236,242,.42)', .7);
+  }
+  /* 每颗点亮的挂饰身后一团暖光 */
+  for (const q of st) {
+    if (q.lit <= 0) continue;
+    const g = q.s.tone === 'rose' ? '255,160,190' : '255,210,140';
+    c.globalAlpha = q.lit * (.75 + .25 * beat);
+    wash(c, q.x, q.y, q.r * 4.6, [[0, 'rgba(' + g + ',.55)'], [.4, 'rgba(' + g + ',.16)'], [1, 'rgba(' + g + ',0)']]);
+  }
+  c.restore();
+
+  /* 挂饰本体：点亮后换成金 / 玫瑰金交替 */
+  for (const q of st) {
+    heartProxy.x = q.x; heartProxy.y = q.y; heartProxy.r = q.r;
+    heartProxy.tone = q.lit > .5 ? q.s.tone : q.b.tone;
+    c.globalAlpha = q.a;
+    drawBauble(c, heartProxy);
+  }
+  c.globalAlpha = 1;
+
+  /* 到位一瞬的闪光 + 停留时的轻闪 */
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  for (const q of st) {
+    const flash = q.lit * (1 - q.lit) * 4;
+    const tw = Math.pow(Math.max(0, Math.sin(now * 2.3 + q.s.ph)), 14) * q.lit;
+    const f = Math.max(flash, tw * .8);
+    if (f < .05) continue;
+    c.globalAlpha = f;
+    flare(c, q.x, q.y, q.r * (1.5 + flash * 1.5), '#fff7ee');
+  }
+  c.restore();
+
+  /* 心里的字：G、L 先后浮现，& 最后轻轻一跳 */
+  if (show > 0) {
+    const size = 56, cy = H.cy - 6;
+    /* 衬线大写 + 斜体 &：比手写体好认，各平台都有对应的系统字体 */
+    const SERIF = '"Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif';
+    c.save();
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const gap = size * .9;
+    const parts = [
+      { ch: 'G', x: -gap, at: 0,   col: ['#fffaf0', '#f4cf8e'] },
+      { ch: 'L', x:  gap, at: .35, col: ['#fffaf0', '#f4cf8e'] },
+      { ch: '&', x: 0,    at: .8,  col: ['#fff2f6', '#ff9fbd'] }
+    ];
+    const out = 1 - smooth((e - tBack) / .6);
+    for (const pt of parts) {
+      const a = smooth((e - tHold - pt.at) / .7) * out;
+      if (a <= 0) continue;
+      const pop = pt.ch === '&' ? 1 + .35 * Math.sin(clamp((e - tHold - pt.at) / .45) * Math.PI) * (1 - clamp((e - tHold - pt.at) / .7)) : 1;
+      const sc = (1.18 - .18 * a) * pop * pulse;
+      c.save();
+      c.translate(H.cx + pt.x * pulse, cy + (1 - a) * 8);
+      c.scale(sc, sc);
+      c.font = (pt.ch === '&' ? 'italic 400 ' + size * .9 : '500 ' + size) + 'px ' + SERIF;
+      const g = c.createLinearGradient(0, -size * .5, 0, size * .5);
+      g.addColorStop(0, pt.col[0]); g.addColorStop(1, pt.col[1]);
+      c.globalAlpha = a;
+      c.shadowColor = pt.ch === '&' ? 'rgba(255,140,180,.85)' : 'rgba(255,200,130,.8)';
+      c.shadowBlur = 18 + 10 * beat;
+      c.fillStyle = g;
+      c.fillText(pt.ch, 0, 0);
+      c.shadowBlur = 0;
+      c.globalAlpha = a * .5;
+      c.fillStyle = '#ffffff';
+      c.fillText(pt.ch, 0, 0);
+      c.restore();
+    }
+    c.restore();
+
+    /* 爱心下方的小提示：轻点爱心 */
+    const hint = smooth((e - tHold - 2.2) / .8) * out * (HEART.pinned ? 0 : 1);
+    if (hint > 0) {
+      c.save();
+      c.font = '13px "Songti SC", "STSong", "SimSun", Georgia, serif';
+      c.textAlign = 'center';
+      c.globalAlpha = hint * (.45 + .3 * Math.sin(now * 3));
+      c.fillStyle = '#ffd6e2';
+      c.fillText('♡ 轻点爱心', H.cx, H.cy + 15.5 * H.k * pulse + 20);
+      c.restore();
+    }
+
+    /* 停留期间，心形边缘不断洒落细碎的金粉 */
+    H.sparkAcc += dt * 26 * show;
+    while (H.sparkAcc >= 1) {
+      H.sparkAcc -= 1;
+      const q = st[(Math.random() * n) | 0];
+      pushParticles(q.x, q.y, q.s.tone === 'rose' ? ['#ffc2d4', '#fff0f5'] : ['#ffe2a0', '#fff8e6'], 1, .35);
+    }
+  }
+}
+
 function paintTo(t) {
   if (t < paintedAt) {
     pc.clearRect(PLATE.x0, PLATE.y0, PLATE.w, PLATE.h);
@@ -1505,6 +1811,9 @@ function paintTo(t) {
 function frame(ms) {
   const t = FIXED !== null ? FIXED
           : ((reduceMotion.matches && !manual) ? 12 : (ms - startAt) / 1000);
+
+  curT = t;
+  const heartE = heartTick();
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -1537,8 +1846,8 @@ function frame(ms) {
   paintTo(t);
   ctx.drawImage(plate, PLATE.x0, PLATE.y0, PLATE.w, PLATE.h);
 
-  /* 挂饰 */
-  for (let i = 0; i < baubles.length; i++) {
+  /* 挂饰（爱心彩蛋进行中时，改由 drawHeartEgg 统一绘制） */
+  for (let i = 0; heartE < 0 && i < baubles.length; i++) {
     const b = baubles[i];
     const op = smooth((t - b.appear) / .78);
     if (!op) continue;
@@ -1574,6 +1883,7 @@ function frame(ms) {
     drawStar(ctx, 0, 88);
     ctx.globalAlpha = 1;
   }
+  drawStarRing(ctx);
 
   /* 光带前半段 + 笔头光点 */
   for (let s = 0; s < 2; s++) {
@@ -1593,6 +1903,12 @@ function frame(ms) {
   /* 礼物 */
   for (let i = 0; i < gifts.length; i++) drawGift(ctx, gifts[i], i);
 
+  /* 爱心彩蛋 */
+  if (heartE >= 0) drawHeartEgg(ctx, heartE);
+
+  /* 点击粒子 */
+  drawClickParticles(ctx);
+
   ctx.restore();
 
   /* 问候语（Canvas 绘制，导出时自然带上） */
@@ -1605,7 +1921,7 @@ function frame(ms) {
   drawSnow(t, heavier);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-  if (!FROZEN && (!reduceMotion.matches || manual)) raf = requestAnimationFrame(frame);
+  if ((!FROZEN && (!reduceMotion.matches || manual)) || clickParticles.length || HEART.on) raf = requestAnimationFrame(frame);
 }
 
 /* ============================ 事件 ============================ */
@@ -1617,6 +1933,7 @@ function restart() {
   pc.clearRect(PLATE.x0, PLATE.y0, PLATE.w, PLATE.h);
   METE.length = 0; meteorAcc = 0; meteorLast = -1; meteorBurst = false;
   SPARKS.length = 0; dedLast = -1; dedAcc = 0;
+  HEART.on = false; HEART.taps = 0; HEART.pinned = false;
   frame(startAt);
 }
 
@@ -2068,150 +2385,278 @@ if (document.fonts && document.fonts.load) {
 
 
 
-/* ========== 礼物盒彩蛋 & 交互粒子效果 ========== */
-(function() {
-  const easterEggIndex = 4; // 第5个礼物盒（索引4）是彩蛋
-  const clickParticles = [];
+/* ========== 问答彩蛋：爱心出现时点它 ========== */
+const openQuiz = (function () {
+  /* TODO：改成「最爱的人」的名字，可以写多个（全名、小名……）；比较时忽略空格和大小写 */
+  const LOVE_NAMES = ['郭梓良'];
 
-  // 粒子系统
-  function createParticles(x, y, color, count) {
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 2 + Math.random() * 4;
-      clickParticles.push({
-        x: x, y: y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3,
-        life: 1,
-        color: color,
-        size: 1.5 + Math.random() * 2.5
-      });
+  const QUESTIONS = [
+    '愿意和他一起，看今年的第一场雪吗？',
+    '冬天手冷的时候，愿意把手放进他的口袋里吗？',
+    '愿意以后的每一个圣诞节，都和他一起过吗？',
+    '愿意和他一起去看海、看日出，再看一次极光吗？',
+    '吵架的时候，愿意先给他一个抱抱吗？',
+    '愿意把「以后」这两个字，都留给他吗？'
+  ];
+  const YES_SAY = ['就知道你会选这个 ❤', '嘿嘿，记下啦', '盖章生效，不许反悔', '这可是你说的哦', '我也是 🥰', '那就说定了'];
+  const NOPE = [
+    '选错啦，再给你一次机会 😏',
+    '「不愿意」按钮好像坏了，试试左边那个？',
+    '系统检测到：你在口是心非',
+    '你再选一次试试？我就哭给你看 🥺',
+    '该选项需要老公授权，授权失败',
+    '手滑了对吧，我懂我懂',
+    '哼，我就当没看见',
+    '小笨蛋，按钮都能点错'
+  ];
+
+  const $ = id => document.getElementById(id);
+  const wrap = $('qzWrap'), card = $('qzCard'), body = $('qzBody'), dots = $('qzDots'), pop = $('qzPop');
+  const norm = v => String(v).replace(/\s+/g, '').toLowerCase();
+  let wrong = 0, nopeAll = 0, popTimer = 0, timers = [], backTo = null;
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function showPop(msg, ms) {
+    pop.textContent = msg;
+    pop.classList.add('show');
+    clearTimeout(popTimer);
+    popTimer = setTimeout(function () { pop.classList.remove('show'); }, ms || 1800);
+  }
+  function shake() {
+    card.classList.remove('qz-shake');
+    void card.offsetWidth;
+    card.classList.add('qz-shake');
+  }
+  function render(html) { body.innerHTML = '<div class="qz-step">' + html + '</div>'; }
+  function setDots(active) {
+    dots.innerHTML = '';
+    if (active < 0) return;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const d = document.createElement('i');
+      if (i <= active) d.className = 'on';
+      dots.appendChild(d);
     }
   }
 
-  function updateParticles(dt) {
-    for (let i = clickParticles.length - 1; i >= 0; i--) {
-      const p = clickParticles[i];
-      p.x += p.vx * dt * 60;
-      p.y += p.vy * dt * 60;
-      p.vy += 0.3; // 重力
-      p.life -= dt * 1.5;
-      if (p.life <= 0) clickParticles.splice(i, 1);
+  /* 第一关：最爱的人的名字 */
+  function askName() {
+    setDots(-1);
+    render('<div class="qz-kicker">FIRST QUESTION</div>' +
+      '<p class="qz-q" id="qzTitle">你最爱的人，叫什么名字？</p>' +
+      '<input class="qz-input" id="qzName" maxlength="24" autocomplete="off" placeholder="悄悄写在这里">' +
+      '<div class="qz-row"><button class="qz-btn" id="qzOk" type="button">就是他</button></div>' +
+      '<div class="qz-say" id="qzSay"></div>');
+    const inp = $('qzName');
+    function submit() {
+      const v = norm(inp.value);
+      if (!v) { shake(); showPop('名字都不写，想蒙混过关？'); return; }
+      if (LOVE_NAMES.some(n => norm(n) === v)) {
+        $('qzOk').disabled = true;
+        showPop('答对啦，算你有良心 ❤', 1300);
+        later(function () { ask(0); }, 1100);
+        return;
+      }
+      wrong++;
+      shake();
+      hint(wrong);
     }
-  }
-
-  function drawParticles(ctx) {
-    ctx.save();
-    for (const p of clickParticles) {
-      ctx.globalAlpha = p.life;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  }
-
-  // 在主渲染循环中绘制粒子
-  const originalDraw = window.requestAnimationFrame;
-  let lastParticleTime = performance.now();
-
-  function particleLoop() {
-    const now = performance.now();
-    const dt = (now - lastParticleTime) / 1000;
-    lastParticleTime = now;
-
-    if (clickParticles.length > 0) {
-      updateParticles(dt);
-      const c = cv.getContext('2d');
-      drawParticles(c);
-    }
-    originalDraw.call(window, particleLoop);
-  }
-  particleLoop();
-
-  // 画布点击事件
-  cv.addEventListener('click', function(e) {
-    const rect = cv.getBoundingClientRect();
-    const clickX = (e.clientX - rect.left) * (cv.width / rect.width);
-    const clickY = (e.clientY - rect.top) * (cv.height / rect.height);
-
-    // 转换到树的坐标系
-    const scaleX = cv.width / W;
-    const scaleY = cv.height / H;
-    const mx = (clickX / scaleX - X) / S;
-    const my = (clickY / scaleY - Y) / S;
-
-    let clickedGift = false;
-
-    // 检查是否点击了礼物盒
-    for (let i = 0; i < gifts.length; i++) {
-      const g = gifts[i];
-      const x = g[0], y = g[1], w = g[2], h = g[3], k = g[4];
-
-      if (mx >= x && mx <= x + w + k && my >= y - h && my <= y) {
-        clickedGift = true;
-
-        if (i === easterEggIndex) {
-          // 彩蛋礼物盒：显示贺卡 + 金色粒子爆发
-          document.getElementById('cardOverlay').classList.add('show');
-          createParticles(mx, my, '#ffd700', 40);
-        } else {
-          // 普通礼物盒：彩色粒子
-          const colors = ['#ffd700', '#ff69b4', '#87ceeb'];
-          createParticles(mx, my, colors[Math.floor(Math.random() * colors.length)], 20);
+    /* 答错越多，提示越露骨；第 4 次起干脆替她把名字打出来 */
+    function hint(n) {
+      const name = LOVE_NAMES[0], say = $('qzSay');
+      if (n === 1) {
+        showPop('我劝你好好想想，小笨蛋');
+      } else if (n === 2) {
+        showPop('还不对！罚你再多想他一分钟 😤');
+        say.textContent = '小提示：他此刻可能正在屏幕后面偷看你 👀';
+      } else if (n === 3) {
+        showPop('小笨蛋，再给你一次机会');
+        say.textContent = '再给你一个提示：「' + name.charAt(0) + '○'.repeat(Math.max(0, name.length - 1)) + '」';
+      } else {
+        showPop('真拿你没办法……', 1500);
+        say.textContent = '算了算了，我帮你写好了，下次可要自己记住哦';
+        inp.value = '';
+        inp.disabled = true;
+        for (let i = 1; i <= name.length; i++) {
+          later(function () {
+            inp.value = name.slice(0, i);
+            if (i === name.length) { inp.disabled = false; $('qzOk').focus(); }
+          }, 900 + i * 220);
         }
-        break;
+        return;
       }
+      inp.select();
     }
-
-    // 如果没点击礼物盒，产生雪花粒子
-    if (!clickedGift) {
-      createParticles(mx, my, '#e0ecfc', 15);
-    }
-  });
-
-  // 贺卡关闭事件
-  document.getElementById('cardClose').onclick = function() {
-    document.getElementById('cardOverlay').classList.remove('show');
-  };
-
-  document.getElementById('cardOverlay').onclick = function(e) {
-    if (e.target.id === 'cardOverlay') {
-      document.getElementById('cardOverlay').classList.remove('show');
-    }
-  };
-
-  // ESC键关闭贺卡
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && document.getElementById('cardOverlay').classList.contains('show')) {
-      document.getElementById('cardOverlay').classList.remove('show');
-    }
-  });
-
-  // 在礼物盒上添加视觉提示（彩蛋标记）
-  const originalDrawGift = window.drawGift;
-  if (typeof originalDrawGift === 'function') {
-    window.drawGift = function(c, g, index) {
-      originalDrawGift.call(this, c, g);
-
-      // 给彩蛋礼物盒添加✨标记
-      if (index === easterEggIndex) {
-        const x = g[0], y = g[1], w = g[2], h = g[3], k = g[4];
-        const time = performance.now() / 1000;
-        const glow = 0.5 + Math.sin(time * 2) * 0.3;
-
-        c.save();
-        c.globalAlpha = glow;
-        c.fillStyle = '#ffd700';
-        c.font = '12px serif';
-        c.textAlign = 'center';
-        c.fillText('✨', x + w * 0.5, y - h - 8);
-        c.restore();
-      }
-    };
+    $('qzOk').addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    later(function () { inp.focus(); }, 380);
   }
+
+  /* 暧昧小问题：「不愿意」越点越小、会躲，点多了干脆变成「愿意」 */
+  function ask(i) {
+    setDots(i);
+    render('<div class="qz-kicker">QUESTION ' + (i + 1) + ' / ' + QUESTIONS.length + '</div>' +
+      '<p class="qz-q" id="qzTitle"></p>' +
+      '<div class="qz-row"><button class="qz-btn" id="qzYes" type="button">愿意</button>' +
+      '<button class="qz-btn ghost" id="qzNo" type="button">不愿意</button></div>' +
+      '<div class="qz-say" id="qzSay"></div>');
+    $('qzTitle').textContent = QUESTIONS[i];
+    const yes = $('qzYes'), no = $('qzNo');
+    let nope = 0, nx = 0, ny = 0, done = false;
+
+    function place() {
+      const ys = Math.min(1.6, 1 + nope * .16), ns = Math.max(.6, 1 - nope * .13);
+      yes.style.transform = 'scale(' + ys + ')';
+      no.style.transform = 'translate(' + nx + 'px,' + ny + 'px) scale(' + ns + ')';
+    }
+    function accept(msg) {
+      if (done) return;
+      done = true;
+      yes.disabled = no.disabled = true;
+      $('qzSay').textContent = msg;
+      later(function () { if (i + 1 < QUESTIONS.length) ask(i + 1); else finale(); }, 1000);
+    }
+    yes.addEventListener('click', function () { accept(YES_SAY[i % YES_SAY.length]); });
+    no.addEventListener('click', function () {
+      if (no.dataset.turned) { accept('这就对了嘛 😌'); return; }
+      nope++;
+      shake();
+      showPop(NOPE[nopeAll++ % NOPE.length]);
+      if (nope >= 3) { no.textContent = '愿意'; no.dataset.turned = '1'; nx = ny = 0; }
+      place();
+    });
+    /* 桌面端：点过两次「不愿意」后，鼠标一靠近它就躲开 */
+    no.addEventListener('mouseenter', function () {
+      if (nope < 2 || no.dataset.turned || done) return;
+      nx = (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 50);
+      ny = (Math.random() - .5) * 50;
+      place();
+    });
+  }
+
+  /* 四季环：中心 (80,80)，半径 52；春在上，顺时针依次是夏、秋、冬 */
+  const BADGE = '<circle r="12.5" fill="#211f3d" stroke="rgba(255,205,225,.45)" stroke-width=".8"/>';
+  const PETAL = '<ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="#ffc2d4"/>';
+  const SEASONS_SVG =
+    '<svg viewBox="0 0 160 160" aria-hidden="true"><defs>' +
+    '<linearGradient id="qzRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc2d4"/>' +
+    '<stop offset=".5" stop-color="#ffe2a0"/><stop offset="1" stop-color="#bfe3ff"/></linearGradient>' +
+    '<linearGradient id="qzLove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3df"/>' +
+    '<stop offset="1" stop-color="#ff7fa6"/></linearGradient>' +
+    '<filter id="qzBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
+    /* 光环（从顶部顺时针画出） */
+    '<path class="qz-orbit" d="M80 28 A52 52 0 1 1 80 132 A52 52 0 1 1 80 28" fill="none" stroke="url(#qzRim)" stroke-width="1.6" stroke-linecap="round"/>' +
+    /* 绕圈的小光点 */
+    '<g class="qz-spin"><circle cx="80" cy="28" r="5" fill="#fff" opacity=".22"/><circle cx="80" cy="28" r="2.1" fill="#fff"/></g>' +
+    /* 春：樱花 */
+    '<g transform="translate(80 28)"><g class="qz-season" style="animation-delay:.25s">' + BADGE +
+    [0, 72, 144, 216, 288].map(a => '<g transform="rotate(' + a + ')">' + PETAL + '</g>').join('') +
+    '<circle r="1.8" fill="#ffe08a"/></g></g>' +
+    /* 夏：太阳 */
+    '<g transform="translate(132 80)"><g class="qz-season" style="animation-delay:.65s">' + BADGE +
+    '<circle r="4.2" fill="#ffd36e"/><g stroke="#ffd36e" stroke-width="1.4" stroke-linecap="round">' +
+    [0, 45, 90, 135, 180, 225, 270, 315].map(a => '<line x1="0" y1="-6.6" x2="0" y2="-8.8" transform="rotate(' + a + ')"/>').join('') +
+    '</g></g></g>' +
+    /* 秋：落叶 */
+    '<g transform="translate(80 132)"><g class="qz-season" style="animation-delay:1.05s">' + BADGE +
+    '<g transform="rotate(35)"><path d="M0 -8 C6 -4 6 3 0 8 C-6 3 -6 -4 0 -8 Z" fill="#f0a35e"/>' +
+    '<path d="M0 -6 L0 9 M0 -1 L2.6 -3.4 M0 2.4 L-2.6 0" stroke="#8a4a22" stroke-width=".8" fill="none" stroke-linecap="round"/></g></g></g>' +
+    /* 冬：雪花 */
+    '<g transform="translate(28 80)"><g class="qz-season" style="animation-delay:1.45s">' + BADGE +
+    '<g stroke="#dff1ff" stroke-width="1.2" stroke-linecap="round" fill="none">' +
+    [0, 60, 120].map(a => '<g transform="rotate(' + a + ')"><line x1="0" y1="-7.5" x2="0" y2="7.5"/>' +
+      '<path d="M-2.2 -6.2 L0 -4.2 L2.2 -6.2 M-2.2 6.2 L0 4.2 L2.2 6.2"/></g>').join('') +
+    '</g></g></g>' +
+    /* 中间的爱心 */
+    '<g class="qz-heart">' +
+    '<path d="M80 100 C56 86 57 62 70 62 C75 62 78.5 65.5 80 69 C81.5 65.5 85 62 90 62 C103 62 104 86 80 100 Z" fill="#ff8fb1" opacity=".55" filter="url(#qzBlur)"/>' +
+    '<path d="M80 100 C56 86 57 62 70 62 C75 62 78.5 65.5 80 69 C81.5 65.5 85 62 90 62 C103 62 104 86 80 100 Z" fill="url(#qzLove)" stroke="#fff0f5" stroke-width=".8"/>' +
+    '<path d="M67 67 C64 69 63.5 73 65 76" stroke="rgba(255,255,255,.75)" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+    '</g></svg>';
+
+  /* 最后：四季环 */
+  function finale() {
+    setDots(QUESTIONS.length - 1);
+    render('<div class="qz-unlock">🎉 恭喜你，成功解锁终极奖励！</div>' +
+      '<div class="qz-seasons">' + SEASONS_SVG + '</div>' +
+      '<p class="qz-final" id="qzTitle">想和你一起，走过<br>无数个春夏秋冬</p>' +
+      '<div class="qz-sub">Every season, with you.</div>');
+    /* 中间爱心亮起时，画面上连放三团粉金色粒子 */
+    const colors = ['#ffd88a', '#ffc2d4', '#ff9fbd', '#ffffff'];
+    spawnParticles(HEART.cx, HEART.cy, colors, 60, 1.4);
+    later(function () { spawnParticles(HEART.cx, HEART.cy, colors, 90, 1.8); }, 1900);
+    later(function () { spawnParticles(HEART.cx - 70, HEART.cy - 40, colors, 50, 1.4); }, 2160);
+    later(function () { spawnParticles(HEART.cx + 70, HEART.cy - 40, colors, 50, 1.4); }, 2380);
+  }
+
+  function close() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    wrap.classList.remove('show');
+    wrap.setAttribute('aria-hidden', 'true');
+    pop.classList.remove('show');
+    HEART.pinned = false;
+    if (backTo && backTo.focus) backTo.focus();
+  }
+  function open() {
+    if (wrap.classList.contains('show')) return;
+    backTo = document.activeElement;
+    wrong = 0;
+    HEART.pinned = true;
+    askName();
+    wrap.classList.add('show');
+    wrap.setAttribute('aria-hidden', 'false');
+  }
+
+  $('qzClose').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && wrap.classList.contains('show')) close();
+  });
+  return open;
+})();
+
+/* ========== 礼物盒彩蛋 & 点击粒子 ========== */
+(function () {
+  const EGG = 4; // 第 5 个礼物盒（索引 4）是彩蛋，drawGift 里已画 ✨ 与光晕
+  const overlay = document.getElementById('cardOverlay');
+
+  cv.addEventListener('click', function (e) {
+    const rect = cv.getBoundingClientRect();
+    /* 屏幕 → 布局坐标（W×H）→ 树坐标 */
+    const mx = ((e.clientX - rect.left) * (W / rect.width) - X) / S;
+    const my = ((e.clientY - rect.top) * (H / rect.height) - Y) / S;
+
+    /* 爱心停留时点它：打开问答 */
+    if (heartHit(mx, my)) {
+      spawnParticles(mx, my, ['#ffc2d4', '#ffe2a0', '#ffffff'], 24);
+      openQuiz();
+      return;
+    }
+
+    /* 树顶金星：连点 5 下触发爱心彩蛋 */
+    const sx = mx - STAR_AT.x, sy = my - STAR_AT.y;
+    if (curT > 9.4 && sx * sx + sy * sy < STAR_AT.hit * STAR_AT.hit) { starTap(); return; }
+
+    for (let i = 0; i < gifts.length; i++) {
+      const g = gifts[i], x = g[0], y = g[1], w = g[2], h = g[3], k = g[4];
+      if (mx >= x && mx <= x + w + k && my >= y - h - k * .45 && my <= y + 2) {
+        if (i === EGG) {
+          overlay.classList.add('show');
+          spawnParticles(mx, my, ['#ffd700', '#fff1b8', '#ffb86b'], 46);
+        } else {
+          spawnParticles(mx, my, ['#ffd700', '#ff8fc7', '#8fd8ff'], 24);
+        }
+        return;
+      }
+    }
+    spawnParticles(mx, my, ['#e0ecfc', '#ffffff', '#bfe3ff'], 16);
+  });
+
+  function closeCard() { overlay.classList.remove('show'); }
+  document.getElementById('cardClose').addEventListener('click', closeCard);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeCard(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('show')) closeCard();
+  });
 })();
 
 })();
