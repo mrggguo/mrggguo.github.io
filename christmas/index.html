@@ -123,6 +123,9 @@
   nav .mtoggle[data-level="3"]{color:#fff3d8;border-color:rgba(224,205,168,.82);
     background:#273850;box-shadow:0 0 15px rgba(224,205,168,.32);}
   nav .mtoggle:active{transform:translateY(1px) scale(.96);}
+  nav .music{color:#8ea6be;opacity:.78;}
+  nav .music[aria-pressed="true"]{color:#fff3d8;opacity:1;border-color:rgba(224,205,168,.82);
+    box-shadow:0 0 15px rgba(224,205,168,.32);}
 
   .mtip{
     position:absolute;top:calc(100% + 8px);left:50%;
@@ -279,6 +282,9 @@
   <nav aria-label="控制">
     <button id="meteor" class="mtoggle" data-level="1" type="button"
             aria-label="流星密度：75%" title="流星密度 75%　（点击切换）">星<span class="mtip" id="mtip" aria-hidden="true">75%</span></button>
+    <button id="music" class="mtoggle music" type="button" aria-pressed="false"
+            aria-label="播放音乐" title="播放音乐">♪</button>
+    <audio id="bgm" src="就是爱你.mp3" loop preload="auto"></audio>
     <button id="replay" type="button">↻ 重播</button>
     <button id="snow" type="button" aria-pressed="false" aria-label="加大雪量">雪 +</button>
     <button id="save" type="button">保存图片</button>
@@ -2661,6 +2667,32 @@ const openQuiz = (function () {
   });
 })();
 
+})();
+
+/* ---------- 背景音乐：浏览器禁止有声自动播放，首次点击/按键时开始 ---------- */
+(function () {
+  const bgm = document.getElementById('bgm');
+  const btn = document.getElementById('music');
+  bgm.volume = 0.6;
+  function sync() {
+    const on = !bgm.paused;
+    btn.setAttribute('aria-pressed', on);
+    btn.title = on ? '暂停音乐' : '播放音乐';
+    btn.setAttribute('aria-label', btn.title);
+  }
+  bgm.addEventListener('play', sync);
+  bgm.addEventListener('pause', sync);
+  btn.addEventListener('click', function () {
+    if (bgm.paused) bgm.play().catch(function () {}); else bgm.pause();
+  });
+  function firstGesture(e) {
+    window.removeEventListener('pointerdown', firstGesture, true);
+    window.removeEventListener('keydown', firstGesture, true);
+    if (e.target === btn) return;          // 点的就是音乐按钮，交给它自己处理
+    bgm.play().catch(function () {});
+  }
+  window.addEventListener('pointerdown', firstGesture, true);
+  window.addEventListener('keydown', firstGesture, true);
 })();
 </script>
 </body></html>
