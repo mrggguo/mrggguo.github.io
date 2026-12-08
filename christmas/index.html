@@ -126,6 +126,8 @@
   nav .music{color:#8ea6be;opacity:.78;}
   nav .music[aria-pressed="true"]{color:#fff3d8;opacity:1;border-color:rgba(224,205,168,.82);
     box-shadow:0 0 15px rgba(224,205,168,.32);}
+  nav .music.loading{animation:mload 1.2s ease-in-out infinite;}
+  @keyframes mload{50%{opacity:.35;}}
 
   .mtip{
     position:absolute;top:calc(100% + 8px);left:50%;
@@ -284,7 +286,7 @@
             aria-label="流星密度：75%" title="流星密度 75%　（点击切换）">星<span class="mtip" id="mtip" aria-hidden="true">75%</span></button>
     <button id="music" class="mtoggle music" type="button" aria-pressed="false"
             aria-label="播放音乐" title="播放音乐">♪</button>
-    <audio id="bgm" src="就是爱你.mp3" loop preload="auto"></audio>
+    <audio id="bgm" data-src="就是爱你.mp3" loop preload="none"></audio>
     <button id="replay" type="button">↻ 重播</button>
     <button id="snow" type="button" aria-pressed="false" aria-label="加大雪量">雪 +</button>
     <button id="save" type="button">保存图片</button>
@@ -2669,27 +2671,49 @@ const openQuiz = (function () {
 
 })();
 
-/* ---------- 背景音乐：浏览器禁止有声自动播放，首次点击/按键时开始 ---------- */
+/* ---------- 背景音乐：先在后台完整下载，下完再播放，避免边下边播卡顿 ---------- */
 (function () {
   const bgm = document.getElementById('bgm');
   const btn = document.getElementById('music');
   bgm.volume = 0.6;
+  let ready = false, want = false;
+
   function sync() {
-    const on = !bgm.paused;
+    const on = !bgm.paused || (want && !ready);
     btn.setAttribute('aria-pressed', on);
-    btn.title = on ? '暂停音乐' : '播放音乐';
+    btn.classList.toggle('loading', want && !ready);
+    btn.title = (want && !ready) ? '音乐加载中…' : (on ? '暂停音乐' : '播放音乐');
     btn.setAttribute('aria-label', btn.title);
   }
+  // 部分浏览器（如 iOS Safari）不允许下载完后再"延迟"播放，被拦截时等下一次点击再播
+  function retryOnTap(e) {
+    window.removeEventListener('pointerdown', retryOnTap, true);
+    if (e.target === btn) { want = false; sync(); return; } // 交给按钮的点击处理，它会重新开始播放
+    if (want && bgm.paused) bgm.play().catch(function () {});
+  }
+  function tryPlay() {
+    if (ready && want) bgm.play().catch(function () {
+      window.addEventListener('pointerdown', retryOnTap, true);
+    });
+    sync();
+  }
+  function useSrc(src) { bgm.src = src; bgm.preload = 'auto'; ready = true; tryPlay(); }
+
+  fetch(bgm.dataset.src)
+    .then(function (r) { if (!r.ok) throw r; return r.blob(); })
+    .then(function (b) { useSrc(URL.createObjectURL(b)); })
+    .catch(function () { useSrc(bgm.dataset.src); }); // 下载失败（如本地 file:// 打开）时退回直接播放
+
   bgm.addEventListener('play', sync);
   bgm.addEventListener('pause', sync);
   btn.addEventListener('click', function () {
-    if (bgm.paused) bgm.play().catch(function () {}); else bgm.pause();
+    if (want) { want = false; bgm.pause(); sync(); } else { want = true; tryPlay(); }
   });
   function firstGesture(e) {
     window.removeEventListener('pointerdown', firstGesture, true);
     window.removeEventListener('keydown', firstGesture, true);
     if (e.target === btn) return;          // 点的就是音乐按钮，交给它自己处理
-    bgm.play().catch(function () {});
+    want = true; tryPlay();
   }
   window.addEventListener('pointerdown', firstGesture, true);
   window.addEventListener('keydown', firstGesture, true);
